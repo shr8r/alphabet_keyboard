@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Alphabet Keyboard</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(to bottom, #87CEEB, #ffffff);
+  overflow: hidden;
+}
+
+h1 {
+  font-size: 40px;
+}
+
+#letterDisplay {
+  font-size: 100px;
+  margin: 20px;
+}
+
+#typedLetters {
+  font-size: 40px;
+  height: 60px;
+}
+
+#wordImage {
+  font-size: 60px;
+  margin-top: 20px;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Alphabet Keyboard</h1>
+
+<div id="letterDisplay"></div>
+<div id="typedLetters"></div>
+<div id="wordImage"></div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+const letters = [
+  {letter:"a", word:"🍎 Apple"},
+  {letter:"b", word:"🍌 Banana"},
+  {letter:"c", word:"🐱 Cat"},
+  {letter:"d", word:"🐶 Dog"},
+  {letter:"e", word:"🐘 Elephant"},
+  {letter:"f", word:"🐟 Fish"},
+  {letter:"g", word:"🐐 Goat"},
+  {letter:"h", word:"🎩 Hat"},
+  {letter:"i", word:"🦎 Iguana"},
+  {letter:"j", word:"✈️ Jet"},
+  {letter:"k", word:"🪁 Kite"},
+  {letter:"l", word:"🦁 Lion"},
+  {letter:"m", word:"🐵 Monkey"},
+  {letter:"n", word:"🕸️ Net"},
+  {letter:"o", word:"🐙 Octopus"},
+  {letter:"p", word:"🐧 Penguin"},
+  {letter:"q", word:"👑 Queen"},
+  {letter:"r", word:"🦝 Raccoon"},
+  {letter:"s", word:"☀️ Sun"},
+  {letter:"t", word:"🐢 Turtle"},
+  {letter:"u", word:"☂️ Umbrella"},
+  {letter:"v", word:"🎻 Violin"},
+  {letter:"w", word:"🪟 Window"},
+  {letter:"x", word:"🦊 Fox"},
+  {letter:"y", word:"🪀 Yo-Yo"},
+  {letter:"z", word:"🦓 Zebra"}
+];
+
+let currentIndex = 0;
+let count = 0;
+let acceptingInput = true;
+
+const letterDisplay = document.getElementById("letterDisplay");
+const typedLetters = document.getElementById("typedLetters");
+const wordImage = document.getElementById("wordImage");
+
+function loadLetter() {
+  let current = letters[currentIndex].letter;
+  letterDisplay.innerHTML = current.toUpperCase() + " " + current;
+  typedLetters.innerHTML = "";
+  wordImage.innerHTML = "";
+  count = 0;
+  acceptingInput = true;
+}
+
+function speak(letter) {
+  const msg = new SpeechSynthesisUtterance(letter);
+  msg.rate = 0.8;
+  speechSynthesis.speak(msg);
+}
+
+document.addEventListener("keydown", function(e) {
+
+  if (!acceptingInput) return;
+
+  let current = letters[currentIndex].letter;
+
+  if (e.key.toLowerCase() === current) {
+
+    if (count >= 5) return;
+
+    count++;
+    typedLetters.innerHTML += current + " ";
+    speak(current);
+
+    if (count === 5) {
+      acceptingInput = false;
+      showFireworks();
+      wordImage.innerHTML = letters[currentIndex].word;
+
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < letters.length) {
+          loadLetter();
+        } else {
+          letterDisplay.innerHTML = "🎉 You Finished the Alphabet! 🎉";
+          typedLetters.innerHTML = "";
+          wordImage.innerHTML = "";
+        }
+      }, 3000);
+    }
+  }
+});
+
+loadLetter();
+
+
+// FIREWORKS
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+function showFireworks() {
+  let particles = [];
+
+  for (let i = 0; i < 120; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      radius: Math.random() * 3 + 2,
+      color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+      speedX: (Math.random() - 0.5) * 10,
+      speedY: (Math.random() - 0.5) * 10
+    });
+  }
+
+  let frame = 0;
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      p.x += p.speedX;
+      p.y += p.speedY;
+    });
+
+    frame++;
+    if (frame < 60) {
+      requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  animate();
+}
+</script>
+
+</body>
+</html>
